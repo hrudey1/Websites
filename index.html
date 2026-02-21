@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ByronVeronaOS</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body data-wallpaper="teal" data-crt="on">
+    <!-- Boot screen overlay -->
+    <div id="boot" class="show" aria-hidden="false">
+      <div class="boot-inner">
+        <div class="boot-title">ByronVeronaOS</div>
+        <div class="boot-lines">
+          <div>BV BIOS v0.9.3</div>
+          <div>Memory check: OK</div>
+          <div>Initializing drivers…</div>
+          <div id="bootStatus">Starting ByronVeronaOS…</div>
+        </div>
+        <div class="boot-bar">
+          <div id="bootBarFill"></div>
+        </div>
+        <div class="boot-hint">Press any key or click to continue</div>
+      </div>
+    </div>
+
+    <!-- Power/Sleep overlay -->
+    <div id="sleep" aria-hidden="true"></div>
+
+    <!-- Audio -->
+    <audio id="sndClick" src="sounds/click.mp3" preload="auto"></audio>
+    <audio id="sndOpen" src="sounds/open.mp3" preload="auto"></audio>
+    <audio id="sndHover" src="sounds/hover.mp3" preload="auto"></audio>
+    <audio id="sndBoot" src="sounds/boot.mp3" preload="auto"></audio>
+    <audio id="sndNotify" src="sounds/notify.mp3" preload="auto"></audio>
+
+    <!-- Top menu bar -->
+    <div id="menubar">
+      <div id="brand">ByronVeronaOS</div>
+
+      <div class="menu">
+        File
+        <div class="menu-dropdown">
+          <button data-cmd="open_files">Open Files</button>
+          <button data-cmd="open_settings">Open Settings</button>
+          <button data-cmd="close_active">Close Active</button>
+        </div>
+      </div>
+
+      <div class="menu">
+        View
+        <div class="menu-dropdown">
+          <button data-cmd="toggle_scanlines">Toggle Scanlines</button>
+          <button data-cmd="toggle_crt">Toggle CRT</button>
+          <button data-cmd="toggle_grid">Toggle Grid Snap</button>
+          <button data-cmd="reset_icons">Reset Icon Layout</button>
+        </div>
+      </div>
+
+      <div class="menu">
+        Help
+        <div class="menu-dropdown">
+          <button data-cmd="tip_dblclick">Tip: How to open apps</button>
+          <button data-cmd="about">About ByronVeronaOS</button>
+        </div>
+      </div>
+
+      <div id="menubar-spacer"></div>
+      <div id="clock"></div>
+    </div>
+
+    <!-- Desktop -->
+    <div id="desktop" aria-label="Desktop">
+      <div id="scanlines" class="on"></div>
+
+      <!-- Selection rectangle -->
+      <div id="selectBox" aria-hidden="true"></div>
+
+      <!-- App splash -->
+      <div id="appSplash" aria-hidden="true">
+        <div class="splash-box">
+          <div class="splash-title" id="splashTitle">Launching…</div>
+          <div class="splash-bar"><div class="splash-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- Icons -->
+      <div class="icon" data-id="showcase" data-open="aboutWin" data-tip="Showcase.exe - Your projects hub" style="left:22px; top:90px;">
+        <div class="icon-img">🧠</div>
+        <div class="icon-label">My Showcase</div>
+      </div>
+
+      <div class="icon" data-id="files" data-open="filesWin" data-tip="Files.exe - Browse folders" style="left:22px; top:150px;">
+        <div class="icon-img">🗂️</div>
+        <div class="icon-label">Files</div>
+      </div>
+
+      <div class="icon" data-id="settings" data-open="settingsWin" data-tip="Settings.exe - Tweak the system" style="left:22px; top:230px;">
+        <div class="icon-img">⚙️</div>
+        <div class="icon-label">Settings</div>
+      </div>
+
+      <div class="icon" data-id="ocean" data-open="oceanWin" data-tip="Ocean.exe - A tiny vibe app" style="left:22px; top:310px;">
+        <div class="icon-img">🌊</div>
+        <div class="icon-label">The Ocean</div>
+      </div>
+
+      <div class="icon" data-id="scribble" data-open="notesWin" data-tip="Scribble.exe - Notes + ideas" style="left:22px; top:350px;">
+        <div class="icon-img">📝</div>
+        <div class="icon-label">Scribble</div>
+      </div>
+
+      <div class="icon" data-id="doom" data-open="doomWin" data-tip="Doom.launch - Not actually Doom (yet)" style="left:22px; top:470px;">
+        <div class="icon-img">🕹️</div>
+        <div class="icon-label">Doom</div>
+      </div>
+
+      <div class="icon" data-id="hex" data-open="hexWin" data-tip="Hexcode.exe - Palette + colors" style="left:22px; top:550px;">
+        <div class="icon-img">🔣</div>
+        <div class="icon-label">Hexcode</div>
+      </div>
+
+      <div class="icon" data-id="credits" data-open="creditsWin" data-tip="Credits.txt - Lore" style="left:22px; top:630px;">
+        <div class="icon-img">📇</div>
+        <div class="icon-label">Credits</div>
+      </div>
+
+      <!-- ✅ Comics icon (NEW) -->
+      <div class="icon" data-id="comics" data-open="comicsWin" data-tip="Comics.exe - Browse strips" style="left:22px; top:20px;">
+        <div class="icon-img">🗞️</div>
+        <div class="icon-label">Comics</div>
+      </div>
+
+      <!-- Windows -->
+      <div class="window" id="aboutWin" data-title="My Showcase" style="left:180px; top:140px; width:520px; height:320px;">
+        <div class="titlebar">
+          <div class="title">My Showcase</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <h2>ByronVeronaOS</h2>
+          <p>This is a fake OS with real UI physics. Swap these windows for your portfolio sections, mini tools, and toys.</p>
+          <p>Pro-tip: the “Settings” app makes it feel like a full system.</p>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <!-- File Explorer -->
+      <div class="window" id="filesWin" data-title="Files" style="left:230px; top:160px; width:660px; height:440px;">
+        <div class="titlebar">
+          <div class="title">Files</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+
+        <div class="content explorer">
+          <div class="explorer-sidebar">
+            <div class="explorer-section">Places</div>
+            <button class="explorer-item active" data-path="Home">Home</button>
+            <button class="explorer-item" data-path="Projects">Projects</button>
+            <button class="explorer-item" data-path="Games">Games</button>
+            <button class="explorer-item" data-path="Secrets">Secrets</button>
+          </div>
+
+          <div class="explorer-main">
+            <div class="explorer-path" id="explorerPath">Home</div>
+            <div class="explorer-grid" id="explorerGrid"></div>
+          </div>
+        </div>
+
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <!-- Settings -->
+      <div class="window" id="settingsWin" data-title="Settings" style="left:260px; top:210px; width:560px; height:380px;">
+        <div class="titlebar">
+          <div class="title">Settings</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+
+        <div class="content settings">
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Sound</div>
+              <div class="settings-desc">Enable UI audio (clicks, boot, notifications).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setSound" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">CRT Mode</div>
+              <div class="settings-desc">Glow + subtle flicker. Pairs with scanlines.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setCRT" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Scanlines</div>
+              <div class="settings-desc">Retro scanline overlay.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setScanlines" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Grid Snap</div>
+              <div class="settings-desc">Icons snap to a grid when dragged.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setGrid" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <div class="settings-label">Wallpaper</div>
+              <div class="settings-desc">Pick a retro wallpaper. Stored persistently.</div>
+            </div>
+            <select id="setWallpaper">
+              <option value="teal">Teal</option>
+              <option value="grid">Grid</option>
+              <option value="sunset">Sunset</option>
+              <option value="deepsea">Deep Sea</option>
+            </select>
+          </div>
+
+          <div class="settings-box">
+            <div class="settings-label">System Info</div>
+            <div class="settings-desc" id="sysInfo"></div>
+          </div>
+        </div>
+
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <div class="window" id="notesWin" data-title="Scribble" style="left:300px; top:260px; width:560px; height:360px;">
+        <div class="titlebar">
+          <div class="title">Scribble</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <textarea placeholder="Write something…" spellcheck="false"></textarea>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <div class="window" id="oceanWin" data-title="The Ocean" style="left:360px; top:160px; width:500px; height:300px;">
+        <div class="titlebar">
+          <div class="title">The Ocean</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <p>Teal desktop supremacy. One day this becomes a screensaver or audio visualizer.</p>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <div class="window" id="doomWin" data-title="Doom" style="left:420px; top:290px; width:520px; height:320px;">
+        <div class="titlebar">
+          <div class="title">Doom</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <p>Placeholder. Later: embed an emulator or a “fake terminal” launcher.</p>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <div class="window" id="hexWin" data-title="Hexcode" style="left:460px; top:190px; width:520px; height:300px;">
+        <div class="titlebar">
+          <div class="title">Hexcode</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <p>Drop a palette picker here later.</p>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <div class="window" id="creditsWin" data-title="Credits" style="left:520px; top:230px; width:460px; height:260px;">
+        <div class="titlebar">
+          <div class="title">Credits</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+        <div class="content">
+          <p>ByronVeronaOS: fake chrome, real intent.</p>
+          <p>Right-click desktop for wallpapers and options.</p>
+        </div>
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <!-- ✅ Comics window (NEW) -->
+      <div class="window" id="comicsWin" data-title="Comics" style="left:240px; top:160px; width:820px; height:560px;">
+        <div class="titlebar">
+          <div class="title">Comics</div>
+          <div class="controls">
+            <button class="btn" data-action="minimize">_</button>
+            <button class="btn" data-action="maximize">▢</button>
+            <button class="btn danger" data-action="close">×</button>
+          </div>
+        </div>
+
+        <div class="content comics">
+          <div class="comics-header">
+            <div class="comics-headtext">
+              <div class="comics-title" id="comicTitle">Comics</div>
+              <div class="comics-date" id="comicDate"></div>
+            </div>
+
+            <div class="comics-controls">
+              <button class="cbtn" id="comicFirst" title="First">|&lt;</button>
+              <button class="cbtn" id="comicPrev" title="Previous">&lt; Prev</button>
+              <button class="cbtn" id="comicRandom" title="Random">Random</button>
+              <button class="cbtn" id="comicNext" title="Next">Next &gt;</button>
+              <button class="cbtn" id="comicLast" title="Last">&gt;|</button>
+            </div>
+          </div>
+
+          <div class="comics-stage">
+            <div class="comic-stack">
+              <img id="comicImgA" class="comic-img show" alt="Comic" />
+              <img id="comicImgB" class="comic-img" alt="Comic" />
+            </div>
+          </div>
+
+          <div class="comics-footer">
+            <div class="comics-meta">
+              <div class="comics-desc" id="comicDesc"></div>
+              <div class="comics-count" id="comicCount"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="resize-handle n" data-dir="n"></div><div class="resize-handle s" data-dir="s"></div>
+        <div class="resize-handle e" data-dir="e"></div><div class="resize-handle w" data-dir="w"></div>
+        <div class="resize-handle ne" data-dir="ne"></div><div class="resize-handle nw" data-dir="nw"></div>
+        <div class="resize-handle se" data-dir="se"></div><div class="resize-handle sw" data-dir="sw"></div>
+      </div>
+
+      <!-- Desktop context menu -->
+      <div id="contextMenu" role="menu" aria-hidden="true">
+        <div class="ctx-title">Desktop</div>
+        <button data-ctx="open_files">Open Files</button>
+        <button data-ctx="open_settings">Open Settings</button>
+        <button data-ctx="arrange_icons">Arrange Icons</button>
+        <button data-ctx="reset_icons">Reset Icon Layout</button>
+        <div class="ctx-sep"></div>
+        <div class="ctx-title">Wallpaper</div>
+        <button data-ctx="wallpaper_teal">Teal</button>
+        <button data-ctx="wallpaper_grid">Grid</button>
+        <button data-ctx="wallpaper_sunset">Sunset</button>
+        <button data-ctx="wallpaper_deepsea">Deep Sea</button>
+        <div class="ctx-sep"></div>
+        <button data-ctx="toggle_crt">Toggle CRT</button>
+        <button data-ctx="toggle_scanlines">Toggle Scanlines</button>
+      </div>
+
+      <!-- Toast notifications -->
+      <div id="toasts" aria-live="polite"></div>
+    </div>
+
+    <!-- Taskbar -->
+    <div id="taskbar">
+      <button id="start" title="Start">Start</button>
+      <div id="tasks"></div>
+      <div id="tray">
+        <button id="power" title="Power">⏻</button>
+        <div id="taskClock"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
